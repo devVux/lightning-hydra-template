@@ -35,15 +35,16 @@ class ConvBlock(nn.Module):
         out_channels: int,
         kernel_size: int = 5,
         pool_size: int = 2,
-        compile: bool = False,
+        activation: type[nn.Module] = nn.ReLU,
+        pool: type[nn.Module] = nn.AvgPool2d,
     ) -> None:
         super().__init__()
 
         self.net = nn.Sequential(
             nn.Conv2d(in_channels, out_channels,
                       kernel_size, padding=kernel_size // 2),
-            nn.Sigmoid(),
-            nn.AvgPool2d(pool_size),
+            activation(),
+            pool(),
         )
 
     def forward(self, x: Float[torch.Tensor, "batch in_channels height width"]) -> Float[torch.Tensor, "batch out_channels height width"]:
