@@ -22,9 +22,6 @@ class CNN(nn.Module):
             *[ConvBlock(i, o) for i, o in zip(channels[:-1], channels[1:])]
         )
 
-        # Keep the backbone output size independent of the input image resolution.
-        self.pool = nn.AdaptiveAvgPool2d(1)
-
     def forward(self, x: Float[torch.Tensor, "batch channels height width"]) -> Float[torch.Tensor, "batch out_channels"]:
         if x.ndim != 4:
             raise ValueError(
@@ -40,4 +37,4 @@ class CNN(nn.Module):
             raise ValueError(
                 "CNN input height and width are too small for its pooling layers")
 
-        return self.pool(self.model(x)).flatten(start_dim=1)
+        return self.model(x)
