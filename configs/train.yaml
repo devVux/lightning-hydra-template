@@ -47,6 +47,7 @@ test: True
 weights_only: False # True by default
 # simply provide checkpoint path to resume training
 ckpt_path: null
+optimized_metric: "val/acc_best"
 
 # seed for random number generators in pytorch, numpy and python.random
 seed: null

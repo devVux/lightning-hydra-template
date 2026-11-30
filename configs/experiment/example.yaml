@@ -6,13 +6,13 @@
 defaults:
   - override /data: mnist
   - override /model: mnist
-  - override /model/backbone: cnn
+  - override /model/backbone: dense_net
   - _self_
 
 # all parameters below will be merged with parameters from default configurations set above
 # this allows you to overwrite only specified parameters
 
-tags: ["mnist", "cnn"]
+tags: ["mnist"]
 
 seed: 12345
 
@@ -23,7 +23,7 @@ trainer:
 
 model:
   backbone:
-    in_channels: ${data.channels}
+    in_features: ${eval:'${data.channels} * ${data.height} * ${data.width}'}
     out_channels: 64
   head:
     in_features: 64
