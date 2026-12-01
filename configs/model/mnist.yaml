@@ -1,11 +1,3 @@
 defaults:
   - backbone: dense_net
   - head: linear
-  - _self_
-
-backbone:
-  in_features: ${eval:'${data.channels} * ${data.height} * ${data.width}'}
-
-head:
-  in_features: ${oneOf:${model.backbone},out_features,out_channels}
-  out_features: ${oneOf:${task},out_features,num_classes,num_outputs}
