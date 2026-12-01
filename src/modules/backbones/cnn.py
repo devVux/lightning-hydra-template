@@ -17,6 +17,9 @@ class CNN(nn.Module):
     ) -> None:
         super().__init__()
 
+        if isinstance(hidden_channels, int):
+            hidden_channels = [hidden_channels]
+
         channels = [in_channels, *hidden_channels, out_channels]
         self.model = nn.Sequential(
             *[ConvBlock(i, o) for i, o in zip(channels[:-1], channels[1:])]
