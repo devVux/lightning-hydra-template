@@ -1,37 +1,37 @@
 import torch
 from torch import nn
-from typing import Sequence
+import torch.nn.functional as F
 from jaxtyping import Float
 
 import rootutils
 rootutils.setup_root(__file__, indicator=".project-root", pythonpath=True)
 
-from src.modules.components.blocks import Attention, LinearBlock  # noqa
+from src.modules.components.blocks import TransformerBlock, LinearBlock  # noqa
 
 
-class TransformerBlock(nn.Module):
+class TransformerEncoder(nn.Module):
 
-    def __init__(self, d: int, h: int):
+    def __init__(self, n: int, d: int, h: int):
         super().__init__()
 
-        self.attention = Attention(d, h)
-        self.layerNorm1 = nn.LayerNorm(d)
-
-        self.mlp = nn.Sequential(
-            nn.Linear(d, 4 * d),
-            nn.GELU(),
-            nn.Linear(4 * d, d),
+        self.model = nn.Sequential(
+            # PatchEmbedding(in_channels=n, embed_dim=d, patch_size=4),
+            # positional encoding
+            *[TransformerBlock(d, h)] * n
         )
-        self.layerNorm2 = nn.LayerNorm(d)
 
-    def forward(self, x: Float[torch.Tensor, "B T D"]) -> Float[torch.Tensor, "B T D"]:
-        x = x + self.attention(self.layerNorm1(x))
-        return x + self.mlp(self.layerNorm2(x))
+    def forward(self, x: Float[torch.Tensor, "batch seq_len d"]) -> Float[torch.Tensor, "batch seq_len d"]:
+
+        return self.model(x)
 
 
 if __name__ == "__main__":
-    t = TransformerBlock(256, 1)
-    x = torch.randn(32, 100, 256)
+    enc = TransformerEncoder(1, 128, 1)
+    mlp = LinearBlock(49 * 128, 10)
 
-    print(t(x).shape)
-    print()
+    x = torch.randint(0, 1, (32, 1, 28, 28), dtype=torch.float)
+    x = enc(x)
+
+    y = mlp(nn.Flatten()(x))
+
+    print(torch.argmax(F.softmax(y), dim=-1))

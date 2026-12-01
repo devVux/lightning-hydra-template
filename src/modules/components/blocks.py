@@ -89,6 +89,26 @@ class Attention(nn.Module):
         return (A @ V).transpose(1, 2).reshape(B, T, D)
 
 
+class TransformerBlock(nn.Module):
+
+    def __init__(self, d: int, h: int):
+        super().__init__()
+
+        self.attention = Attention(d, h)
+        self.layerNorm1 = nn.LayerNorm([d])
+
+        self.mlp = nn.Sequential(
+            nn.Linear(d, 4 * d),
+            nn.GELU(),
+            nn.Linear(4 * d, d),
+        )
+        self.layerNorm2 = nn.LayerNorm([d])
+
+    def forward(self, x: Float[torch.Tensor, "B T D"]) -> Float[torch.Tensor, "B T D"]:
+        x = x + self.attention(self.layerNorm1(x))
+        return x + self.mlp(self.layerNorm2(x))
+
+
 if __name__ == "__main__":
     x = torch.randn(32, 10, 128)
     a = Attention(128, 2)
