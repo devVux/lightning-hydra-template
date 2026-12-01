@@ -36,7 +36,7 @@ from src.utils import (
     log_hyperparameters,
     task_wrapper,
 )   # noqa
-from src.utils.model_factory import instantiate_task
+from src.utils.model_factory import instantiate_task  # noqa
 
 
 OmegaConf.register_new_resolver(
