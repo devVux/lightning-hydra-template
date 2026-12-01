@@ -1,5 +1,6 @@
 import torch
-from torch import nn
+from torch import nn, math
+import torch.nn.functional as F
 from jaxtyping import Float
 
 
@@ -44,7 +45,7 @@ class ConvBlock(nn.Module):
             nn.Conv2d(in_channels, out_channels,
                       kernel_size, padding=kernel_size // 2),
             activation(),
-            pool(),
+            pool(pool_size),
         )
 
     def forward(self, x: Float[torch.Tensor, "batch in_channels height width"]) -> Float[torch.Tensor, "batch out_channels height width"]:
@@ -56,3 +57,40 @@ class ConvBlock(nn.Module):
             )
 
         return self.net(x)
+
+
+class Attention(nn.Module):
+
+    def __init__(self, d: int, h: int = 1, bias: bool = False):
+        super().__init__()
+
+        assert isinstance(h, int) and h >= 1
+
+        self.h = h
+        self.d = d // h
+
+        self.qkv = nn.Linear(d, 3 * d, bias=bias)
+
+        self._scalar = math.sqrt(self.d)
+
+    def forward(self, x: Float[torch.Tensor, "B T D"]) -> Float[torch.Tensor, "B T D"]:
+        B, T, D = x.shape
+
+        q, k, v = torch.chunk(self.qkv(x), 3, dim=-1)
+
+        Q, K, V = (
+            t.view(B, T, self.h, self.d).transpose(1, 2)
+            for t in (q, k, v)
+        )
+
+        A = (Q @ K.transpose(-2, -1)) / self._scalar
+        A = F.softmax(A, dim=-1)
+
+        return (A @ V).transpose(1, 2).reshape(B, T, D)
+
+
+if __name__ == "__main__":
+    x = torch.randn(32, 10, 128)
+    a = Attention(128, 2)
+
+    print(a(x).shape)
