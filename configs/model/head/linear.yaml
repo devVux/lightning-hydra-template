@@ -1,6 +1,5 @@
 _target_: src.modules.heads.linear.LinearHead
 compile: false
 
-in_features: 128
-out_features: 8
-
+in_features: ${oneOf:${model.backbone},out_features,out_channels}
+out_features: ${oneOf:${task},out_features,num_classes,num_outputs}
